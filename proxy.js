@@ -126,6 +126,11 @@ export default async function proxy(request) {
 
   const expectedToken = computeToken(secret);
 
+  const cookieVal = getCookie(request, COOKIE_NAME);
+  if (cookieVal && safeEqual(cookieVal, expectedToken)) {
+    return next();
+  }
+
   if (request.method === 'POST') {
     const rawBody = await request.text();
     const params = new URLSearchParams(rawBody);
@@ -149,11 +154,6 @@ export default async function proxy(request) {
         'cache-control': 'no-store',
       },
     });
-  }
-
-  const cookieVal = getCookie(request, COOKIE_NAME);
-  if (cookieVal && safeEqual(cookieVal, expectedToken)) {
-    return next();
   }
 
   return new Response(renderGateHtml(), {

@@ -36,7 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // 3. Colloquio di Idoneita Form Validation & Static Demo Confirmation
+  // 3. Colloquio di Idoneita Form Validation & Email Submission via Vercel + Resend
   const form = document.getElementById('colloquioForm');
   const errorBox = document.getElementById('formError');
   const confirmBox = document.getElementById('formConfirmation');
@@ -44,7 +44,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const waBtn = document.getElementById('whatsappLink');
 
   if (form && errorBox && confirmBox && summaryContent && waBtn) {
-    form.addEventListener('submit', (e) => {
+    const submitBtn = form.querySelector('button[type="submit"]');
+
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
       errorBox.classList.remove('visible');
       errorBox.textContent = '';
@@ -67,23 +69,50 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      summaryContent.innerHTML = `
-        <strong>Nome:</strong> ${escapeHtml(nome)}<br>
-        <strong>Contatto:</strong> ${escapeHtml(contatto)}<br>
-        <strong>Ambito prevalente:</strong> ${escapeHtml(ambito)}<br>
-        <strong>Nota:</strong> ${escapeHtml(nodo)}
-      `;
+      const originalBtnText = submitBtn ? submitBtn.textContent : '';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Invio in corso...';
+      }
 
-      const waMessage = encodeURIComponent(
-        `Buongiorno Simona, vorrei richiedere un Colloquio di Idoneità (20 min).\n` +
-        `Nome: ${nome}\nContatto: ${contatto}\nAmbito: ${ambito}\nNodo: ${nodo}\n` +
-        `(Confermo presa visione Legge 4/2013)`
-      );
-      waBtn.href = `https://wa.me/390000000000?text=${waMessage}`;
+      try {
+        const res = await fetch('./api/invia-richiesta', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ nome, contatto, ambito, nodo, leggeCheck }),
+        });
+        const data = await res.json().catch(() => ({}));
 
-      form.style.display = 'none';
-      confirmBox.classList.add('visible');
-      confirmBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || 'Impossibile inviare la richiesta in questo momento.');
+        }
+
+        summaryContent.innerHTML = `
+          <strong>Nome:</strong> ${escapeHtml(nome)}<br>
+          <strong>Contatto:</strong> ${escapeHtml(contatto)}<br>
+          <strong>Ambito prevalente:</strong> ${escapeHtml(ambito)}<br>
+          <strong>Nota:</strong> ${escapeHtml(nodo)}
+        `;
+
+        const waMessage = encodeURIComponent(
+          `Buongiorno Simona, ho appena inviato richiesta per un Colloquio di Idoneità (20 min).\n` +
+          `Nome: ${nome}\nContatto: ${contatto}\nAmbito: ${ambito}\nNodo: ${nodo}\n` +
+          `(Confermo presa visione Legge 4/2013)`
+        );
+        waBtn.href = `https://wa.me/390000000000?text=${waMessage}`;
+
+        form.style.display = 'none';
+        confirmBox.classList.add('visible');
+        confirmBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } catch (err) {
+        errorBox.textContent = err.message || 'Errore di rete durante l\'invio. Riprova tra poco.';
+        errorBox.classList.add('visible');
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalBtnText;
+        }
+      }
     });
   }
 });

@@ -41,9 +41,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const errorBox = document.getElementById('formError');
   const confirmBox = document.getElementById('formConfirmation');
   const summaryContent = document.getElementById('summaryContent');
-  const waBtn = document.getElementById('whatsappLink');
 
-  if (form && errorBox && confirmBox && summaryContent && waBtn) {
+  if (form && errorBox && confirmBox && summaryContent) {
     const submitBtn = form.querySelector('button[type="submit"]');
 
     form.addEventListener('submit', async (e) => {
@@ -93,13 +92,6 @@ document.addEventListener('DOMContentLoaded', () => {
           <strong>Ambito prevalente:</strong> ${escapeHtml(ambito)}<br>
           <strong>Nota:</strong> ${escapeHtml(nodo)}
         `;
-
-        const waMessage = encodeURIComponent(
-          `Buongiorno Simona, ho appena inviato richiesta per un Colloquio di Idoneità (20 min).\n` +
-          `Nome: ${nome}\nContatto: ${contatto}\nAmbito: ${ambito}\nNodo: ${nodo}\n` +
-          `(Confermo presa visione Legge 4/2013)`
-        );
-        waBtn.href = `https://wa.me/390000000000?text=${waMessage}`;
 
         form.style.display = 'none';
         confirmBox.classList.add('visible');

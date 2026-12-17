@@ -1,0 +1,8 @@
+{
+  "name": "simona-preda-sito",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@vercel/functions": "^2.0.0"
+  }
+}

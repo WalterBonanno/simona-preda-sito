@@ -113,7 +113,10 @@ function renderGateHtml(errorMsg = '') {
 }
 
 export default async function proxy(request) {
-  const secret = process.env.parolasegreta;
+  const secret =
+    process.env.Parolasegreta ||
+    process.env.parolasegreta ||
+    process.env.PAROLASEGRETA;
   if (!secret) {
     return new Response('Accesso bloccato: variabile parolasegreta non configurata su Vercel.', {
       status: 500,
